@@ -15,6 +15,8 @@ import {
   fetchLookups,
   fetchNextAccession,
   loadByAccession,
+  qs,
+  setNotice,
   updateBook,
 } from "@/store/slices/stockSlice";
 
@@ -69,7 +71,12 @@ const css = `
 const TYPES = ["Select", "General", "Reference", "Text Book"];
 const BINDINGS = ["Select", "Hard Bound", "Paper Back", "Spiral"]; // adjust to your legacy list
 
-const today = () => new Date().toISOString().slice(0, 10);
+// local date as YYYY-MM-DD (toISOString would give the UTC date, which is wrong early morning in India)
+const pad2 = (n: number) => String(n).padStart(2, "0");
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+};
 
 const initialForm = {
   collegeName: "Select",
@@ -200,9 +207,9 @@ function SuggestInput({
     }
     const t = setTimeout(async () => {
       try {
-        const { data } = await api.get("/stock/suggest", {
-          params: { college, field, q: value.trim() },
-        });
+        const { data } = await reduxApiClient.get(
+          `/stock/suggest${qs({ college, field, q: value.trim() })}`
+        );
         setOpts(data.items || []);
       } catch {
         setOpts([]);
@@ -236,12 +243,16 @@ export default function AddStockRegisterPage() {
     useAppSelector((s) => s.stock);
 
   const [form, setForm] = useState<Form>(initialForm);
+  console.log("this is the form data",form)
   const [editing, setEditing] = useState(false); // record loaded via Accession No. + Enter
   const [justAdded, setJustAdded] = useState(false); // Add disabled until Add New (legacy behaviour)
   const [modal, setModal] = useState<null | "publisher" | "source" | "category">(null);
   const [modalValue, setModalValue] = useState("");
 
   const hasCollege = form.collegeName !== "Select";
+
+  // client-side validation messages shown in the same notice box
+  const notify = (text: string) => dispatch(setNotice({ type: "error", text }));
 
   useEffect(() => {
     dispatch(fetchColleges());
@@ -316,11 +327,6 @@ export default function AddStockRegisterPage() {
     if (!hasCollege) return notify("Select College Name");
     if (!form.accessionNo) return notify("Enter the Accession No");
     dispatch(loadByAccession({ college: form.collegeName, accessionNo: form.accessionNo }));
-  };
-
-  const notify = (text: string) => {
-    // reuse the slice's notice area for client-side validation messages
-    dispatch({ type: "stock/addMaster/rejected", payload: text, meta: { requestStatus: "rejected" } });
   };
 
   const validate = (): string | null => {

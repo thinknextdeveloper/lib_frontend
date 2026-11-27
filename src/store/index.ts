@@ -5,8 +5,10 @@ import renewReducer from "./slices/renewSlice"
 import issueReducer from "./slices/issueSlice"
 import stockReducer from "./slices/stockSlice";
 import studentIssueReducer from "./slices/studentIssueSlice";
- import gateReducer from "./slices/gateSlice";
-
+import gateReducer from "./slices/gateSlice";
+import locationReducer from "./slices/locationSlice";
+import latestArrivalReducer from "./slices/latestArrivalSlice";
+import locationPrintReducer from "./slices/locationPrintSlice";
 export const store = configureStore({
   reducer: {
     auth: authReducer,
@@ -15,7 +17,13 @@ export const store = configureStore({
     issue: issueReducer,
     stock: stockReducer,
     studentIssue: studentIssueReducer ,
-    gate: gateReducer
+    gate: gateReducer,
+    locationReport: locationReducer, 
+    latestArrival: latestArrivalReducer,
+locationPrint: locationPrintReducer 
+    
+// reducer: { ..., }
+
   },
 });
 
