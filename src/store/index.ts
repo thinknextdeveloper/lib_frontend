@@ -9,6 +9,16 @@ import gateReducer from "./slices/gateSlice";
 import locationReducer from "./slices/locationSlice";
 import latestArrivalReducer from "./slices/latestArrivalSlice";
 import locationPrintReducer from "./slices/locationPrintSlice";
+import finereducer from "./slices/fineSlice";
+import userMgmtreducer from "./slices/userManagementSlice"
+import issueLimitreducer from "./slices/issueLimitSlice";
+import assignRightsreducer from "./slices/assignRightsSlice" ;
+import changePasswordreducer from "./slices/changePasswordSlice";
+import libSettingsreducer from "./slices/librarySettingsSlice";
+import rememberPasswordreducer from "./slices/rememberPasswordSlice";
+import stockCdreducer from "./slices/stockCdSlice";
+import stockNewspaperreducer from "./slices/stockNewspaperSlice";
+import receiveNewspaperreducer from "./slices/receiveNewspaperSlice"
 export const store = configureStore({
   reducer: {
     auth: authReducer,
@@ -20,8 +30,17 @@ export const store = configureStore({
     gate: gateReducer,
     locationReport: locationReducer, 
     latestArrival: latestArrivalReducer,
-locationPrint: locationPrintReducer 
-    
+locationPrint: locationPrintReducer,
+fine:finereducer,
+userMgmt:userMgmtreducer,
+issueLimit:issueLimitreducer,
+assignRights:assignRightsreducer,
+    changePassword:changePasswordreducer,
+    libSettings:libSettingsreducer,
+    rememberPassword:rememberPasswordreducer,
+    stockCd:stockCdreducer,
+    stockNewspaper:stockNewspaperreducer,
+    receiveNewspaper:receiveNewspaperreducer,
 // reducer: { ..., }
 
   },
