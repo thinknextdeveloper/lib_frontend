@@ -13,7 +13,7 @@ import {
 } from "@/store/slices/renewSlice";
 
 // change this to the real URL of your Issue Book page
-const ISSUE_ROUTE = "/dashboard/frmIssueBook";
+const ISSUE_ROUTE = "/dashboard/frmstatusissueregister";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

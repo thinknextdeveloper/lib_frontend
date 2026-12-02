@@ -1,9 +1,19 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { reduxApiClient } from "../../services/apiClient"; // your axios instance (token interceptor, baseURL = /api)
 
 export type BookPayload = Record<string, unknown>;
 
 const msg = (e: any) => e?.response?.data?.message || e?.message || "Something went wrong";
+
+// builds "?a=1&b=2" (empty values skipped); used because reduxApiClient.get ignores { params }
+export const qs = (o: Record<string, string | number | undefined | null>) => {
+  const p = new URLSearchParams();
+  Object.entries(o).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && String(v) !== "") p.append(k, String(v));
+  });
+  const s = p.toString();
+  return s ? `?${s}` : "";
+};
 
 export const fetchColleges = createAsyncThunk("stock/colleges", async (_, { rejectWithValue }) => {
   try {
@@ -17,7 +27,7 @@ export const fetchLookups = createAsyncThunk(
   "stock/lookups",
   async (college: string, { rejectWithValue }) => {
     try {
-      return (await reduxApiClient.get("/stock/lookups", { params: { college } })).data as {
+      return (await reduxApiClient.get(`/stock/lookups${qs({ college })}`)).data as {
         publishers: string[];
         sources: string[];
         categories: string[];
@@ -32,7 +42,8 @@ export const fetchNextAccession = createAsyncThunk(
   "stock/nextAccession",
   async (college: string, { rejectWithValue }) => {
     try {
-      return (await reduxApiClient.get("/stock/next-accession", { params: { college } })).data.next as number;
+      const d = (await reduxApiClient.get(`/stock/next-accession${qs({ college })}`)).data;
+      return d.accessionNoStr as string; // "1036617A"
     } catch (e) {
       return rejectWithValue(msg(e));
     }
@@ -43,7 +54,7 @@ export const loadByAccession = createAsyncThunk(
   "stock/loadByAccession",
   async (p: { college: string; accessionNo: string }, { rejectWithValue }) => {
     try {
-      return (await reduxApiClient.get("/stock/by-accession", { params: p })).data as Record<string, any>;
+      return (await reduxApiClient.get(`/stock/by-accession${qs(p)}`)).data as Record<string, any>;
     } catch (e) {
       return rejectWithValue(msg(e));
     }
@@ -102,7 +113,7 @@ interface StockState {
   publishers: string[];
   sources: string[];
   categories: string[];
-  nextAccession: number | null;
+   nextAccession: string | null;
   loaded: Record<string, any> | null;
   saving: boolean;
   notice: { type: "success" | "error"; text: string } | null;
@@ -125,6 +136,10 @@ const stockSlice = createSlice({
   reducers: {
     clearNotice(s) {
       s.notice = null;
+    },
+    // client-side validation messages (replaces the fake "rejected" action in the page)
+    setNotice(s, a: PayloadAction<{ type: "success" | "error"; text: string }>) {
+      s.notice = a.payload;
     },
     clearLoaded(s) {
       s.loaded = null;
@@ -177,5 +192,5 @@ const stockSlice = createSlice({
   },
 });
 
-export const { clearNotice, clearLoaded, clearLookups } = stockSlice.actions;
+export const { clearNotice, setNotice, clearLoaded, clearLookups } = stockSlice.actions;
 export default stockSlice.reducer;
