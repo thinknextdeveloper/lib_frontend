@@ -18,7 +18,11 @@ import libSettingsreducer from "./slices/librarySettingsSlice";
 import rememberPasswordreducer from "./slices/rememberPasswordSlice";
 import stockCdreducer from "./slices/stockCdSlice";
 import stockNewspaperreducer from "./slices/stockNewspaperSlice";
-import receiveNewspaperreducer from "./slices/receiveNewspaperSlice"
+import receiveNewspaperreducer from "./slices/receiveNewspaperSlice";
+import libGateAdminrecuder from "./slices/libGateAdminSlice";
+import sendSmsreducer from "./slices/sendSmsSlice";
+import bookReminderrecuder from "./slices/bookReminderSlice";
+import webcamreducer from "./slices/webcamSlice"
 export const store = configureStore({
   reducer: {
     auth: authReducer,
@@ -41,6 +45,10 @@ assignRights:assignRightsreducer,
     stockCd:stockCdreducer,
     stockNewspaper:stockNewspaperreducer,
     receiveNewspaper:receiveNewspaperreducer,
+    libGateAdmin:libGateAdminrecuder,
+sendSms:sendSmsreducer,
+bookReminder:bookReminderrecuder,
+webcam:webcamreducer,
 // reducer: { ..., }
 
   },
